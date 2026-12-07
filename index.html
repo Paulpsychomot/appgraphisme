@@ -134,6 +134,25 @@ body.min #restore{display:flex}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 .fx{position:absolute;left:0;top:0}
+@media (max-width:1300px){header .logo .lt{display:none}.tab{padding:8px 10px;gap:6px;font-size:14.5px}}
+.note{font-size:13px;color:var(--muted);max-width:640px;line-height:1.35}
+/* inhibition */
+.inh-pad{position:absolute;inset:0;pointer-events:auto;touch-action:manipulation}
+.inh-stim{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;font-family:system-ui,"Apple Color Emoji",sans-serif}
+.inh-flash{position:absolute;inset:0;border:16px solid;border-radius:6px;pointer-events:none;animation:fadeo .45s forwards}
+@keyframes fadeo{to{opacity:0}}
+.bravo.inh-res::before{display:none}.inh-res{font-size:26px;max-width:92%;line-height:1.35}
+.inh-line{font:500 19px system-ui;margin-top:8px;text-align:left}
+.inh-res small{display:block;font:400 15px system-ui;color:var(--guide);margin-top:12px;text-align:left;max-width:520px}
+.inh-btn{position:absolute;border:3px solid var(--soft);background:var(--hudbg);border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--fg);pointer-events:auto;touch-action:manipulation;font-family:system-ui,"Apple Color Emoji",sans-serif;line-height:1;padding:0}
+.inh-btn:active{background:var(--soft)}
+.inh-frame{position:absolute;border:12px solid;border-radius:28px;pointer-events:none;transition:opacity .15s}
+.inh-card{position:absolute;border:3px solid var(--soft);border-radius:18px;background:var(--bg);padding:3%;pointer-events:auto;touch-action:manipulation;transition:opacity .3s}
+.inh-card.locked{opacity:.25;pointer-events:none}
+.inh-card.ok{border-color:#16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.35)}
+.inh-card.ko{border-color:#ef4444;opacity:.4;pointer-events:none}
+.inh-card.model{border-color:var(--dom);border-width:4px;pointer-events:none}
+.inh-tag{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:var(--dom);color:#fff;font:600 14px system-ui;padding:3px 12px;border-radius:999px}
 .bravo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--hudbg);color:var(--fg);padding:26px 40px;border-radius:20px;text-align:center;font:600 34px system-ui;box-shadow:0 10px 40px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.06);z-index:9;pointer-events:auto}
 .bravo::before{content:'';display:block;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--dom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/58% no-repeat}
 .bravo button{margin-top:16px;border:0;background:var(--dom);color:#fff;padding:11px 24px;border-radius:12px;font:500 19px system-ui}
@@ -141,7 +160,7 @@ body.min #restore{display:flex}
 </head>
 <body>
 <header>
-  <div class="logo"><span class="mk"></span>Atelier</div>
+  <div class="logo"><span class="mk"></span><span class="lt">Atelier</span></div>
   <div class="tabs" id="tabs"></div>
   <div class="spacer"></div>
   <div class="lvls" id="lvls" title="Niveau"></div>
@@ -185,6 +204,7 @@ const ICONS={
   eye:'<circle cx="12" cy="12" r="2.5"/><path d="M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/>',
   eyeoff:'<path d="M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.4A9 9 0 0 1 12 5c3.6 0 6.6 2 9 6-.7 1.2-1.5 2.2-2.3 3M6.6 6.6C5.2 7.6 4 9 3 11c2.4 4 5.4 6 9 6 1.6 0 3-.4 4.4-1.2M3 3l18 18"/>',
   zone:'<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="8" width="6" height="8" rx="1"/>',
+  stop:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M8 12h8"/>',
   next:'<path d="M4 12h15M14 6l6 6-6 6"/>',
   scroll:'<path d="M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18"/>',
   eraser:'<path d="M19 20H8.5l-4.2-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4L11.5 20"/><path d="M18 13.3L11.7 7"/>',
@@ -199,8 +219,8 @@ const ICONS={
   shuffle:'<path d="M18 4l3 3-3 3M18 20l3-3-3-3M3 7h3a5 5 0 0 1 5 5 5 5 0 0 0 5 5h5M21 7h-5a5 5 0 0 0-3 1M9 16a5 5 0 0 1-3 1H3"/>'
 };
 const ic=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';
-const DOMC={oeil:'#0f8f7a',pre:'#7c5cd6',grapho:'#e0603a',visu:'#2f6fd6'};
-const MODEIC={oeil:'target',pre:'wave',grapho:'pen',visu:'search'};
+const DOMC={oeil:'#0f8f7a',pre:'#7c5cd6',grapho:'#e0603a',visu:'#2f6fd6',inhib:'#c0367f'};
+const MODEIC={oeil:'target',pre:'wave',grapho:'pen',visu:'search',inhib:'stop'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let seed=(Math.random()*1e9)|0, R=mulberry32(seed);
@@ -211,7 +231,7 @@ const newSeed=()=>{seed=(Math.random()*1e9)|0;build(false)};
 /* =========================================================
    Réglages (mémorisés)
    ========================================================= */
-const DEF={mode:'oeil',acts:{oeil:'chemins',pre:'serie',grapho:'lettres',visu:'barrage'},theme:'blanc',color:'auto',thick:8,palm:false,
+const DEF={mode:'oeil',acts:{oeil:'chemins',pre:'serie',grapho:'lettres',visu:'barrage',inhib:'gonogo'},theme:'blanc',color:'auto',thick:8,palm:false,
   chemin:'vague',piste:70, lab:10, pts:'etoile', npts:12, sym:'num',
   cmode:'unique',csize:100,ncib:9,timeout:0,pursuit:'liss',speed:5,
   motif:'vagues',rows:2,usize:2,pmode:'trace',pstyle:'dots',
@@ -222,7 +242,9 @@ const DEF={mode:'oeil',acts:{oeil:'chemins',pre:'serie',grapho:'lettres',visu:'b
   tw_hand:'une',tw_n:3,tw_hold:1,tw_spread:1,tw_size:120,tw_finger:false,tw_strict:false,
   ry_motif:'vagues',ry_speed:'moyen',ry_rows:1,ry_size:2,ry_guide:true,
   du_set:'c o a d',du_mode:'voir',du_prac:'bloc',du_speed:'lent',du_rows:2,du_son:false,du_ctype:'trace',du_cdur:60,
-  zs:100,zx:'c',zy:'c'};
+  zs:100,zx:'c',zy:'c',
+  gn_set:'couleur',gn_nogo:35,gn_speed:'moyen',gn_n:40,gn_fb:true,ct_set:'fleches',ct_rule:'pareil',ct_n:20,ct_pace:'calme',
+  ri_grid:3,ri_seg:3,ri_c:6,ri_delay:0,ri_n:6,ar_dir:'droite',ar_n:5,ar_var:true,ar_guide:true};
 let cfg=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('atelier-visuo')||'{}');Object.assign(cfg,s);cfg.acts=Object.assign({},DEF.acts,s.acts||{})}catch(e){}
 const save=()=>{try{localStorage.setItem('atelier-visuo',JSON.stringify(cfg))}catch(e){}};
@@ -1119,6 +1141,177 @@ function startDuctus(){
    Registre des activités + interface
    ========================================================= */
 const NEW={t:'btn',icon:'refresh',label:'Nouveau',fn:newSeed};
+/* =========================================================
+   5) INHIBITION / IMPULSIVITÉ
+   (entraînements inspirés des paradigmes des tests, pas les tests eux-mêmes)
+   ========================================================= */
+const fmtS=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+const sdev=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)**2)))};
+function inhCard(title,lines,btn,fn,note){const c=el('div',{class:'bravo inh-res'},el('div',{html:title}),...lines.map(l=>el('div',{class:'inh-line',html:l})),note?el('small',{html:note}):'',el('button',{onclick:fn||newSeed},btn||'Recommencer'));layer.append(c);return c}
+function inhFlash(ok){const f=el('div',{class:'inh-flash'});f.style.borderColor=ok?'#16a34a':'#ef4444';layer.append(f);setTimeout(()=>f.remove(),450)}
+function inhPrev(key,now){cfg.best=cfg.best||{};const p=cfg.best[key];cfg.best[key]=now;save();return p}
+const dstr=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+
+/* ---- Go / No-Go : répondre vite… sauf au signal ---- */
+const GN_SETS={
+  couleur:{lab:'Touche l’écran quand tu vois le rond <b style="color:#16a34a">vert</b>.<br>Ne touche pas quand il est <b style="color:#e5352b">rouge</b>.',go:[['●','#16a34a']],nogo:[['●','#e5352b']]},
+  animaux:{lab:'Touche l’écran pour chaque animal,<br><b>sauf le chat</b> 🐱',go:['🐶','🐰','🦊','🐻','🐼','🐸','🐵','🐷','🐮','🦁'].map(x=>[x]),nogo:[['🐱']]},
+  formes:{lab:'Touche l’écran pour chaque forme,<br><b>sauf l’étoile</b> ★',go:[['●','#2f6fd6'],['■','#2f6fd6'],['▲','#2f6fd6'],['◆','#2f6fd6']],nogo:[['★','#2f6fd6']]},
+  inverse:{lab:'Attention, c’est le contraire !<br>Touche seulement le rond <b style="color:#e5352b">rouge</b>, jamais le <b style="color:#16a34a">vert</b>.',go:[['●','#e5352b']],nogo:[['●','#16a34a']]}};
+function startGoNoGo(){
+  layer.style.pointerEvents='auto';
+  const S=GN_SETS[cfg.gn_set]||GN_SETS.couleur,N=cfg.gn_n,show={lent:1500,moyen:1000,rapide:700}[cfg.gn_speed]||1000;
+  const nNo=Math.round(N*cfg.gn_nogo/100);let seq=shuffle([...Array(N)].map((_,i)=>i<nNo));
+  for(let k=0;k<2&&seq[k];k++){const j=seq.findIndex((v,i)=>i>1&&!v);if(j>0){seq[k]=false;seq[j]=true}}/* on commence par des « go » */
+  const pad=el('div',{class:'inh-pad'}),stim=el('div',{class:'inh-stim'}),hud=el('div',{class:'hud'});
+  stim.style.fontSize=Math.min(W,H)*.42+'px';layer.append(pad,stim,hud);
+  const r={hit:0,miss:0,fa:0,cr:0,ant:0,rts:[]};let i=-1,nogo=false,t0=0,answered=true,tm=0,run=false;
+  const upd=()=>{hud.innerHTML=run?`${Math.min(i+1,N)} / ${N}`:'Go / No-Go'};
+  const next=()=>{if(i>=0&&!answered){nogo?r.cr++:r.miss++}
+    i++;upd();if(i>=N)return end();
+    nogo=seq[i];const it=pick(nogo?S.nogo:S.go);stim.textContent=it[0];stim.style.color=it[1]||'';
+    answered=false;t0=performance.now();
+    tm=setTimeout(()=>{stim.textContent='';tm=setTimeout(next,550+R()*700)},show)};
+  const hit=e=>{if(e)e.preventDefault();if(!run||answered||i<0||i>=N)return;answered=true;const rt=performance.now()-t0;
+    if(nogo){r.fa++;if(cfg.gn_fb)inhFlash(false)}else{r.hit++;r.rts.push(rt);if(rt<150)r.ant++;if(cfg.gn_fb)inhFlash(true)}};
+  const end=()=>{run=false;stim.textContent='';const nGo=N-nNo,m=mean(r.rts),key='gn:'+cfg.gn_set+':'+cfg.gn_speed,
+      prev=inhPrev(key,{fa:r.fa,nNo,miss:r.miss,m,t:Date.now()});
+    inhCard('Résultats',[
+      `Réponses justes : <b>${r.hit} / ${nGo}</b>`,
+      `Oublis (n’a pas touché) : <b>${r.miss}</b>`,
+      `Réponses impulsives (a touché au mauvais signal) : <b>${r.fa} / ${nNo}</b>`,
+      `Temps de réaction moyen : <b>${m?fmtS(m):'–'}</b>${r.rts.length>2?` · régularité ± ${fmtS(sdev(r.rts))}`:''}`,
+      r.ant?`Réponses anticipées (moins de 0,15 s) : <b>${r.ant}</b>`:''].filter(Boolean),
+      'Recommencer',null,prev?`Fois précédente (${dstr(prev.t)}) : ${prev.fa} / ${prev.nNo} impulsives · ${prev.miss} oublis · ${prev.m?fmtS(prev.m):'–'}`:'')};
+  pad.addEventListener('pointerdown',hit);
+  const key=e=>{if(e.code==='Space'){hit(e)}};document.addEventListener('keydown',key);
+  onClean(()=>{clearTimeout(tm);document.removeEventListener('keydown',key)});
+  upd();
+  const intro=inhCard(S.lab,[],'Commencer',()=>{intro.remove();run=true;tm=setTimeout(next,900)});
+}
+
+/* ---- Pareil / Contraire : inhiber la réponse automatique, puis alterner ---- */
+const CT_SETS={fleches:{a:'←',b:'→',sa:'gauche',sb:'droite'},jour:{a:'☀️',b:'🌙'}};
+const CT_COL={pareil:'#2f6fd6',contraire:'#f08c00'};
+function startContraire(){
+  layer.style.pointerEvents='auto';
+  const S=CT_SETS[cfg.ct_set]||CT_SETS.fleches,N=cfg.ct_n,rule=cfg.ct_rule,land=W>=H;
+  const hud=el('div',{class:'hud'}),frame=el('div',{class:'inh-frame'}),stim=el('div',{class:'inh-stim'});
+  const fs=Math.min(W,H)*.30,bw=Math.min(W*.36,360),bh=Math.min(H*.3,220);
+  Object.assign(frame.style,{width:fs*1.5+'px',height:fs*1.5+'px',left:(W-fs*1.5)/2+'px',top:H*.36-fs*.75+'px'});
+  Object.assign(stim.style,{fontSize:fs+'px',top:H*.36+'px'});
+  const btn=(s,x)=>{const b=el('button',{class:'inh-btn'},S[s]);Object.assign(b.style,{width:bw+'px',height:bh+'px',left:x+'px',bottom:'4%',fontSize:bh*.55+'px'});return b};
+  const A=btn('a',W*.06),B=btn('b',W*.94-bw);layer.append(hud,frame,stim,A,B);
+  let i=-1,exp=null,cur=null,t0=0,tA=0,run=false,lock=false;const err={pareil:0,contraire:0},rts={pareil:[],contraire:[]};
+  const upd=()=>{hud.innerHTML=run?`${Math.min(i+1,N)} / ${N}`:'Pareil / Contraire'};
+  const next=()=>{i++;upd();if(i>=N)return end();
+    const s=R()<.5?'a':'b';cur=rule==='mixte'?(R()<.5?'pareil':'contraire'):rule;exp=cur==='pareil'?s:(s==='a'?'b':'a');
+    stim.textContent=S[s];frame.style.borderColor=CT_COL[cur];frame.style.opacity=1;tA=performance.now();lock=false};
+  const ans=(k,b)=>{if(!run||lock||i<0||i>=N)return;lock=true;rts[cur].push(performance.now()-tA);
+    if(k!==exp){err[cur]++;b.classList.add('shake');inhFlash(false);setTimeout(()=>b.classList.remove('shake'),320)}
+    stim.textContent='';frame.style.opacity=.25;setTimeout(next,cfg.ct_pace==='vite'?150:450)};
+  A.onclick=()=>ans('a',A);B.onclick=()=>ans('b',B);
+  const end=()=>{run=false;const tot=performance.now()-t0,e=err.pareil+err.contraire,key='ct:'+cfg.ct_set+':'+rule+':'+N,
+      prev=inhPrev(key,{tot,e,t:Date.now()});
+    const L=[`Temps total : <b>${fmtS(tot)}</b>`,`Erreurs : <b>${e}</b>`];
+    if(rule==='mixte')L.push(`Cadre <b style="color:${CT_COL.pareil}">bleu</b> (pareil) : ${err.pareil} erreur${err.pareil>1?'s':''} · ${rts.pareil.length?fmtS(mean(rts.pareil)):'–'} par réponse`,
+      `Cadre <b style="color:${CT_COL.contraire}">orange</b> (contraire) : ${err.contraire} erreur${err.contraire>1?'s':''} · ${rts.contraire.length?fmtS(mean(rts.contraire)):'–'} par réponse`);
+    else L.push(`Temps moyen par réponse : <b>${fmtS(mean(rts[rule]))}</b>`);
+    inhCard('Résultats',L,'Recommencer',null,prev?`Fois précédente (${dstr(prev.t)}) : ${fmtS(prev.tot)} · ${prev.e} erreur${prev.e>1?'s':''}`:'')};
+  onClean(()=>{run=false});
+  upd();frame.style.borderColor=CT_COL[rule==='contraire'?'contraire':'pareil'];
+  const ex=S.sa?[`la flèche va à ${S.sa}`,`touche ${S.sa}`,`touche ${S.sb}`]:['tu vois le soleil','touche le soleil','touche la lune'];
+  const txt={pareil:`<b style="color:${CT_COL.pareil}">Pareil</b> : ${ex[0]}, ${ex[1]}.`,
+    contraire:`<b style="color:${CT_COL.contraire}">Contraire</b> : ${ex[0]}, ${ex[2]} !`,
+    mixte:`Cadre <b style="color:${CT_COL.pareil}">bleu</b> : pareil (${ex[0]}, ${ex[1]}).<br>Cadre <b style="color:${CT_COL.contraire}">orange</b> : contraire (${ex[0]}, ${ex[2]}).`}[rule];
+  const intro=inhCard(txt,[],'Commencer',()=>{intro.remove();run=true;t0=performance.now();setTimeout(next,500)});
+}
+
+/* ---- Le modèle identique : prendre le temps de comparer (réflexivité / impulsivité) ---- */
+function figKey(segs){const ks=new Set();
+  segs.forEach(([a,b])=>{const L=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])),dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);
+    for(let i=0;i<L;i++){const p=[a[0]+dx*i,a[1]+dy*i],q=[p[0]+dx,p[1]+dy],s=[p.join(','),q.join(',')].sort();ks.add(s.join('>'))}});
+  return[...ks].sort().join('|')}
+function figVariants(n,k,count){
+  let model,segs;
+  for(let t=0;t<40;t++){const pl=genDots(n,'oblique',k,false);segs=[];pl.forEach(p=>{for(let i=1;i<p.length;i++)segs.push([p[i-1],p[i]])});if(segs.length>=Math.min(k,2))break}
+  model=segs;const mk=figKey(model),keys=new Set([mk]),out=[];
+  const inG=p=>p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n;
+  const mirror=s=>s.map(([a,b])=>[[n-1-a[0],a[1]],[n-1-b[0],b[1]]]);
+  const flip=s=>s.map(([a,b])=>[[a[0],n-1-a[1]],[b[0],n-1-b[1]]]);
+  const moveEnd=s=>{const i=Math.floor(R()*s.length),c=s.map(x=>x.map(p=>p.slice())),e=R()<.5?0:1,a=c[i][1-e],b=c[i][e],opts=[];
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const q=[b[0]+dx,b[1]+dy];if((dx||dy)&&inG(q)&&(q[0]!==a[0]||q[1]!==a[1])){const ex=q[0]-a[0],ey=q[1]-a[1];if(ex===0||ey===0||Math.abs(ex)===Math.abs(ey))opts.push(q)}}
+    if(!opts.length)return null;c[i][e]=pick(opts);return c};
+  const tryAdd=s=>{if(!s)return;const kk=figKey(s);if(!keys.has(kk)){keys.add(kk);out.push(s)}};
+  if(R()<.7)tryAdd(mirror(model));if(R()<.4)tryAdd(flip(model));
+  for(let t=0;t<300&&out.length<count;t++)tryAdd(moveEnd(R()<.25&&out.length?pick(out):model));
+  return{model,others:out.slice(0,count)}}
+function figSVG(segs,n){const p=.55;let s=`<svg viewBox="${-p} ${-p} ${n-1+2*p} ${n-1+2*p}" width="100%" height="100%">`;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)s+=`<circle cx="${i}" cy="${j}" r=".07" fill="var(--guide)"/>`;
+  segs.forEach(([a,b])=>s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--fg)" stroke-width="${.13*(n-1)/3+.04}" stroke-linecap="round"/>`);
+  return s+'</svg>'}
+function startModele(){
+  layer.style.pointerEvents='auto';
+  const n=cfg.ri_grid,K=cfg.ri_seg,C=cfg.ri_c,N=cfg.ri_n,land=W>=H*1.05,hud=el('div',{class:'hud'});layer.append(hud);
+  let it=-1,tS=0,first=null,errs=0,timers=[];const res=[];
+  const cols=C<=4?(land?2:4):C===6?3:4,rows=Math.ceil(C/cols);
+  const mArea=land?[20,64,W*.34,H-84]:[20,64,W-40,(H-84)*.36],cArea=land?[W*.36,64,W*.64-20,H-84]:[20,64+(H-84)*.38,W-40,(H-84)*.62];
+  const ms=Math.min(mArea[2],mArea[3])*.86,cs=Math.min(cArea[2]/cols,cArea[3]/rows)*.84;
+  const upd=extra=>{hud.innerHTML=`Trouve le dessin <b>identique</b> au modèle · ${Math.min(it+1,N)} / ${N}${extra||''}`};
+  const item=()=>{it++;layer.querySelectorAll('.inh-card').forEach(c=>c.remove());if(it>=N)return end();
+    const {model,others}=figVariants(n,K,C-1),all=shuffle([{s:model,ok:true},...others.map(s=>({s,ok:false}))]);
+    const mc=el('div',{class:'inh-card model',html:figSVG(model,n)});
+    Object.assign(mc.style,{width:ms+'px',height:ms+'px',left:mArea[0]+(mArea[2]-ms)/2+'px',top:mArea[1]+(mArea[3]-ms)/2+'px'});
+    mc.append(el('span',{class:'inh-tag'},'Modèle'));layer.append(mc);
+    first=null;errs=0;const cards=[];
+    all.forEach((o,k)=>{const c=el('button',{class:'inh-card locked',html:figSVG(o.s,n)}),cx=k%cols,cy=Math.floor(k/cols);
+      const gx=cArea[0]+(cArea[2]-cols*cs/.84)/2,gy=cArea[1]+(cArea[3]-rows*cs/.84)/2;
+      Object.assign(c.style,{width:cs+'px',height:cs+'px',left:gx+cx*cs/.84+cs*.08+'px',top:gy+cy*cs/.84+cs*.08+'px'});
+      c.onclick=()=>{const t=performance.now()-tS;if(first===null)first=t;
+        if(o.ok){c.classList.add('ok');cards.forEach(x=>x.disabled=true);res.push({first,errs,t});timers.push(setTimeout(item,900))}
+        else{errs++;c.classList.add('ko','shake')}};
+      cards.push(c);layer.append(c)});
+    const d=cfg.ri_delay;
+    const open=()=>{cards.forEach(c=>c.classList.remove('locked'));tS=performance.now();upd()};
+    if(d>0){let left=d;upd(` · Regarde bien le modèle… <b>${left}</b>`);
+      const tick=()=>{left--;if(left<=0)open();else{upd(` · Regarde bien le modèle… <b>${left}</b>`);timers.push(setTimeout(tick,1000))}};timers.push(setTimeout(tick,1000))}
+    else open()};
+  const end=()=>{const lat=mean(res.map(r=>r.first)),E=res.reduce((s,r)=>s+r.errs,0),ok1=res.filter(r=>!r.errs).length,key='ri:'+n+':'+K+':'+C,
+      prev=inhPrev(key,{lat,E,ok1,N,t:Date.now()});
+    inhCard('Résultats',[`Réussis du premier coup : <b>${ok1} / ${N}</b>`,`Erreurs : <b>${E}</b>`,`Temps moyen avant la 1<sup>re</sup> réponse : <b>${fmtS(lat)}</b>`],'Recommencer',null,
+      (prev?`Fois précédente (${dstr(prev.t)}) : ${prev.ok1} / ${prev.N} du premier coup · ${prev.E} erreur${prev.E>1?'s':''} · ${fmtS(prev.lat)}<br>`:'')+'Répondre très vite avec beaucoup d’erreurs évoque un style impulsif ; plus lent et juste, un style réflexif.')};
+  onClean(()=>timers.forEach(clearTimeout));
+  item();
+}
+
+/* ---- Tracés avec arrêt : freiner le geste pile sur la barre ---- */
+function startArret(){
+  const th=T(),down=cfg.ar_dir==='bas',n=cfg.ar_n,tgts=[],lines=[];
+  const band=(down?W:H)/n,len=down?H:W;
+  for(let r=0;r<n;r++){
+    const c=band*(r+.5),s0=len*.08,L=cfg.ar_var?len*(.3+R()*.55):len*.62,e=s0+L,hb=Math.min(band*.32,60);
+    const P=q=>down?[q[1],q[0]]:q;
+    if(cfg.ar_guide)drawPolys([[P([s0,c]),P([e,c])]],{color:th.soft,width:3,dash:[4,10]});
+    drawPolys([[P([e,c-hb]),P([e,c+hb])]],{color:'#e5352b',width:8,cap:'butt'});
+    startDot(P([s0,c]),13);
+    tgts.push({s:P([s0,c]),e,c,band});lines.push([P([s0,c]),P([e,c])]);
+  }
+  const tolA=Math.max(8,Math.min(W,H)*.014);
+  guide={polys:lines,tol:Math.max(16,band*.3),check:()=>{
+    const ss=strokes.filter(s=>!s.erase&&s.pts.length>1);if(!ss.length){toast('Trace d’abord les traits');return}
+    const x=makeOverlay();let ok=0,over=0,short=0,todo=0;
+    tgts.forEach(t=>{
+      const mine=ss.filter(s=>{const p=s.pts[0];return Math.abs((down?p.x:p.y)-t.c)<t.band*.45});
+      if(!mine.length){todo++;return}
+      let far=-1e9,fp=null;mine.forEach(s=>s.pts.forEach(p=>{const a=down?p.y:p.x;if(a>far){far=a;fp=p}}));
+      const d=far-t.e,col=Math.abs(d)<=tolA?'#16a34a':d>0?'#ef4444':'#f59e0b';
+      if(Math.abs(d)<=tolA)ok++;else if(d>0)over++;else short++;
+      x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(fp.x,fp.y,13,0,7);x.fill();x.stroke()});
+    toast(`${ok} arrêt${ok>1?'s':''} précis sur ${tgts.length}`+(over?` · ${over} dépassement${over>1?'s':''}`:'')+(short?` · ${short} trop court${short>1?'s':''}`:'')+(todo?` · ${todo} à faire`:''));
+  }};
+}
+
 const ACTS={
  oeil:[
   {id:'chemins',label:'Suivre un chemin',draw:true,start:startChemin,controls:[
@@ -1214,9 +1407,40 @@ const ACTS={
     {t:'chips',k:'mo_grid',label:'Grille',opts:[[3,'3×3'],[4,'4×4'],[5,'5×5'],[6,'6×6'],[8,'8×8']]},
     {t:'chips',k:'mo_col',label:'Couleurs',opts:[[2,'2'],[3,'3'],[4,'4'],[5,'5']]},
     {t:'chips',k:'mo_type',label:'Modèle',opts:[['motif','Motif régulier'],['sym','Symétrique'],['hasard','Hasard']]},
-    {t:'toggle',k:'mo_mem',label:'Mémoire (modèle masqué)'},NEW]}]
+    {t:'toggle',k:'mo_mem',label:'Mémoire (modèle masqué)'},NEW]}],
+ inhib:[
+  {id:'gonogo',label:'Go / No-Go',draw:false,start:startGoNoGo,controls:[
+    {t:'chips',k:'gn_set',label:'Consigne',opts:[['couleur','Vert, pas rouge'],['animaux','Sauf le chat'],['formes','Sauf l’étoile'],['inverse','Règle inversée']]},
+    {t:'chips',k:'gn_nogo',label:'Signaux « stop »',opts:[[20,'20 %'],[35,'35 %'],[50,'50 %']]},
+    {t:'chips',k:'gn_speed',label:'Vitesse',opts:[['lent','Lent'],['moyen','Moyen'],['rapide','Rapide']]},
+    {t:'chips',k:'gn_n',label:'Essais',opts:[[20,'20'],[40,'40'],[60,'60']]},
+    {t:'toggle',k:'gn_fb',label:'Retour vert / rouge'},
+    {t:'btn',icon:'refresh',label:'Recommencer',fn:newSeed},
+    {t:'note',txt:'Répondre vite mais retenir son geste au signal « stop » (paradigme Go/No-Go, comme « Marche-Arrête » de la TEA-Ch ou les CPT). Toucher l’iPad ou barre d’espace.'}]},
+  {id:'contraire',label:'Pareil / Contraire',draw:false,start:startContraire,controls:[
+    {t:'chips',k:'ct_set',label:'Images',opts:[['fleches','Flèches'],['jour','Soleil / lune']]},
+    {t:'chips',k:'ct_rule',label:'Règle',opts:[['pareil','Pareil'],['contraire','Contraire'],['mixte','Mélangé (couleur du cadre)']]},
+    {t:'chips',k:'ct_n',label:'Essais',opts:[[12,'12'],[20,'20'],[30,'30']]},
+    {t:'chips',k:'ct_pace',label:'Enchaînement',opts:[['calme','Calme'],['vite','Rapide']]},
+    {t:'btn',icon:'refresh',label:'Recommencer',fn:newSeed},
+    {t:'note',txt:'Faire « Pareil » puis « Contraire » puis « Mélangé » : inhiber la réponse automatique, puis alterner les règles (comme l’épreuve Inhibition de la NEPSY-II ou le Stroop jour / nuit).'}]},
+  {id:'modele',label:'Le modèle identique',draw:false,start:startModele,controls:[
+    {t:'chips',k:'ri_grid',label:'Grille',opts:[[3,'3×3'],[4,'4×4']]},
+    {t:'range',k:'ri_seg',label:'Nb de traits',min:2,max:6,step:1},
+    {t:'chips',k:'ri_c',label:'Choix',opts:[[4,'4'],[6,'6'],[8,'8']]},
+    {t:'chips',k:'ri_delay',label:'Délai avant de répondre',opts:[[0,'Aucun'],[3,'3 s'],[5,'5 s']]},
+    {t:'chips',k:'ri_n',label:'Planches',opts:[[6,'6'],[10,'10']]},
+    {t:'btn',icon:'refresh',label:'Recommencer',fn:newSeed},
+    {t:'note',txt:'Comparer avant de répondre : vitesse et erreurs à la 1re réponse (style réflexif / impulsif, paradigme d’appariement de figures type MFFT). Le délai oblige à regarder d’abord.'}]},
+  {id:'arret',label:'Tracés avec arrêt',draw:true,start:startArret,controls:[
+    {t:'chips',k:'ar_dir',label:'Sens',opts:[['droite','Vers la droite'],['bas','Vers le bas']]},
+    {t:'range',k:'ar_n',label:'Traits',min:3,max:8,step:1},
+    {t:'toggle',k:'ar_var',label:'Longueurs variées'},
+    {t:'toggle',k:'ar_guide',label:'Ligne guide'},
+    {t:'btn',icon:'refresh',label:'Nouveau',fn:newSeed},
+    {t:'note',txt:'Partir du rond vert et s’arrêter pile sur la barre rouge : inhibition motrice dans le geste graphique. Bouton ✓ de la barre d’outils pour corriger.'}]}]
 };
-const MODES=[['oeil','Œil-main'],['pre','Pré-graphisme'],['grapho','Graphisme'],['visu','Recherche visuelle']];
+const MODES=[['oeil','Œil-main'],['pre','Pré-graphisme'],['grapho','Graphisme'],['visu','Recherche visuelle'],['inhib','Inhibition']];
 const curAct=()=>{const l=ACTS[cfg.mode];return l.find(a=>a.id===cfg.acts[cfg.mode])||l[0]};
 
 let cleaners=[];const onClean=f=>cleaners.push(f);
@@ -1276,6 +1500,7 @@ function renderParams(){
       vis.push(()=>{if(document.activeElement!==inp)inp.value=cfg[c.k]});mk(c,inp)}
     else if(c.t==='toggle'){const b=el('button',{class:'chip'},c.label);b.onclick=()=>{cfg[c.k]=!cfg[c.k];changed()};vis.push(()=>b.classList.toggle('on',!!cfg[c.k]));mk(c,b)}
     else if(c.t==='btn'){const b=el('button',{class:'btn',html:(c.icon?ic(c.icon):'')+c.label});b.onclick=c.fn;mk(c,b)}
+    else if(c.t==='note'){mk(c,el('span',{class:'note'},c.txt))}
   });
   refreshVis();
 }
